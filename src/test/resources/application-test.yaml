@@ -1,0 +1,9 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.mcp.server.webmvc.autoconfigure.McpServerStreamableHttpWebMvcAutoConfiguration
+      - org.springframework.ai.mcp.server.common.autoconfigure.McpServerJsonMapperAutoConfiguration
+      - org.springframework.ai.mcp.server.webmvc.autoconfigure.McpServerWebMvcAutoConfiguration
+
+# Disable MCP for integration tests to avoid Jackson version conflicts
+spring.ai.mcp.server.enabled: false
