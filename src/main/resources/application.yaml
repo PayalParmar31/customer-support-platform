@@ -10,6 +10,11 @@ spring:
       - org.springframework.ai.mcp.server.webmvc.autoconfigure.McpServerStreamableHttpWebMvcAutoConfiguration
       - org.springframework.ai.mcp.server.common.autoconfigure.McpServerJsonMapperAutoConfiguration
       - org.springframework.ai.mcp.server.common.autoconfigure.annotations.McpServerSpecificationFactoryAutoConfiguration
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
 
 # MCP Security Note: The MCP endpoint (/mcp) is unauthenticated by default.
 # Before exposing beyond localhost, secure it with Spring Security or an API Gateway.

@@ -31,33 +31,35 @@ public class HumanQueueService {
             throw new TicketNotFoundException(ticketId);
         }
 
-        // Reject duplicate active entry for same ticket
-        if (queueRepository.existsActiveByTicketId(ticketId)) {
-            throw new DuplicateQueueItemException(ticketId);
+        // Reject duplicate active entry for same ticket - use synchronized block to prevent race conditions
+        synchronized (this) {
+            if (queueRepository.existsActiveByTicketId(ticketId)) {
+                throw new DuplicateQueueItemException(ticketId);
+            }
+
+            // Create and save queue item
+            HumanQueueItem item = new HumanQueueItem();
+            item.setTicketId(ticketId);
+            item.setPriority(request.getPriority());
+            item.setCategory(request.getCategory());
+            item.setReason(request.getReason());
+            item.setSentiment(request.getSentiment());
+            item.setCustomerName(request.getCustomerName());
+            item.setCustomerEmail(request.getCustomerEmail());
+            item.setSubject(request.getSubject());
+            item.setSummary(request.getSummary());
+            item.setAttemptedSteps(request.getAttemptedSteps());
+            item.setSuggestedReply(request.getSuggestedReply());
+            item.setRecommendedNextAction(request.getRecommendedNextAction());
+            item.setSources(request.getSources());
+
+            HumanQueueItem saved = queueRepository.save(item);
+
+            // Calculate position in WAITING queue
+            int position = calculatePosition(saved);
+
+            return toResponse(saved, position);
         }
-
-        // Create and save queue item
-        HumanQueueItem item = new HumanQueueItem();
-        item.setTicketId(ticketId);
-        item.setPriority(request.getPriority());
-        item.setCategory(request.getCategory());
-        item.setReason(request.getReason());
-        item.setSentiment(request.getSentiment());
-        item.setCustomerName(request.getCustomerName());
-        item.setCustomerEmail(request.getCustomerEmail());
-        item.setSubject(request.getSubject());
-        item.setSummary(request.getSummary());
-        item.setAttemptedSteps(request.getAttemptedSteps());
-        item.setSuggestedReply(request.getSuggestedReply());
-        item.setRecommendedNextAction(request.getRecommendedNextAction());
-        item.setSources(request.getSources());
-
-        HumanQueueItem saved = queueRepository.save(item);
-
-        // Calculate position in WAITING queue
-        int position = calculatePosition(saved);
-
-        return toResponse(saved, position);
     }
 
     public List<HumanQueueResponse> list() {
