@@ -4,12 +4,8 @@ spring:
   ai:
     mcp:
       server:
-        enabled: false
-  autoconfigure:
-    exclude:
-      - org.springframework.ai.mcp.server.webmvc.autoconfigure.McpServerStreamableHttpWebMvcAutoConfiguration
-      - org.springframework.ai.mcp.server.common.autoconfigure.McpServerJsonMapperAutoConfiguration
-      - org.springframework.ai.mcp.server.common.autoconfigure.annotations.McpServerSpecificationFactoryAutoConfiguration
+        enabled: true
+        type: SYNC
   mvc:
     throw-exception-if-no-handler-found: true
   web:
